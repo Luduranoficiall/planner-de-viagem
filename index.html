@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; base-uri 'self'; form-action 'self'">
+<meta name="description" content="Planner de Viagem da Luduranoficiall, com dados salvos somente no seu aparelho.">
+<title>Planner de Viagem | Luduranoficiall</title>
+<link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+<a class="pular" href="#conteudo">Pular para o conteúdo</a>
+<header>
+<p class="marca">Luduranoficiall</p>
+<h1>Planner de Viagem</h1>
+<p>Eu criei este planner para você organizar várias viagens, o roteiro dia a dia, o estimado contra o gasto real e a mala, com tudo salvo no seu próprio aparelho.</p>
+<p class="preco"><strong>a partir de R$ 67</strong> <span>from US$ 14</span> <span>desde 12 €</span></p>
+<a class="botao" href="https://wa.me/5512996262600" target="_blank" rel="noopener noreferrer">Falar comigo no WhatsApp</a>
+</header>
+<main id="conteudo">
+<section class="aviso" aria-labelledby="titulo-aviso">
+<h2 id="titulo-aviso">Leia antes de usar</h2>
+<p>Eu organizo o que você digita. Eu não vendo passagem, não confiro reserva, não garanto preço e não substituo companhia aérea, hotel, seguradora ou autoridade de fronteira. Confira documento, visto e horário sempre na fonte oficial.</p>
+</section>
+<section aria-labelledby="titulo-resumo"><h2 id="titulo-resumo">Seu resumo</h2><div id="resumo" class="grade-resumo" aria-live="polite"></div></section>
+
+<section aria-labelledby="titulo-viagens">
+<h2 id="titulo-viagens">1. Viagens</h2>
+<p class="ajuda">Eu calculo as noites pela diferença entre início e fim.</p>
+<form id="form-viagens">
+<input type="hidden" name="id">
+<label>Destino<input name="destino" maxlength="200" required></label>
+<label>Início<input name="inicio" type="date" required></label>
+<label>Fim<input name="fim" type="date" required></label>
+<label>Orçamento em reais<input name="orcamento" type="number" min="0" step="0.01"></label>
+<label class="larga">Anotações<textarea name="notas" rows="3" maxlength="1200"></textarea></label>
+<div class="acoes larga"><button type="submit">Salvar</button></div>
+</form>
+<p id="erro-viagens" class="erro" role="alert"></p>
+<div id="lista-viagens"></div>
+</section>
+
+<section aria-labelledby="titulo-roteiro">
+<h2 id="titulo-roteiro">2. Roteiro dia a dia</h2>
+<p class="ajuda">Anote somente o código que você quiser guardar neste aparelho. Eu não confiro a reserva.</p>
+<form id="form-roteiro">
+<input type="hidden" name="id">
+<label>Viagem<select name="viagemId" required><option value="">Escolha</option></select></label>
+<label>Data<input name="data" type="date" required></label>
+<label>Hora<input name="hora" type="time"></label>
+<label>Cidade<input name="cidade" maxlength="200"></label>
+<label>Atividade ou deslocamento<input name="atividade" maxlength="200" required></label>
+<label>Transporte<input name="transporte" maxlength="200"></label>
+<label>Reserva anotada por você<input name="reserva" maxlength="200"></label>
+<div class="acoes larga"><button type="submit">Salvar</button></div>
+</form>
+<p id="erro-roteiro" class="erro" role="alert"></p>
+<div id="lista-roteiro"></div>
+</section>
+
+<section aria-labelledby="titulo-gastos">
+<h2 id="titulo-gastos">3. Gastos da viagem</h2>
+<p class="ajuda">Eu mostro estimado, real e a diferença, sem converter moeda e sem inventar cotação.</p>
+<form id="form-gastos">
+<input type="hidden" name="id">
+<label>Viagem<select name="viagemId" required><option value="">Escolha</option></select></label>
+<label>Categoria<select name="categoria" required><option>Transporte</option><option>Hospedagem</option><option>Comida</option><option>Passeio</option><option>Compras</option><option>Outro</option></select></label>
+<label>Descrição<input name="descricao" maxlength="200" required></label>
+<label>Estimado em reais<input name="estimado" type="number" min="0" step="0.01"></label>
+<label>Real em reais<input name="real" type="number" min="0" step="0.01"></label>
+<label class="check"><input name="pago" type="checkbox"> Já pago</label>
+<div class="acoes larga"><button type="submit">Salvar</button></div>
+</form>
+<p id="erro-gastos" class="erro" role="alert"></p>
+<div id="lista-gastos"></div>
+</section>
+
+<section aria-labelledby="titulo-mala">
+<h2 id="titulo-mala">4. Mala</h2>
+<p class="ajuda">Eu conto no resumo o que ainda falta colocar.</p>
+<form id="form-mala">
+<input type="hidden" name="id">
+<label>Viagem<select name="viagemId" required><option value="">Escolha</option></select></label>
+<label>Item<input name="item" maxlength="200" required></label>
+<label>Quantidade<input name="quantidade" type="number" min="0" step="1"></label>
+<label class="check"><input name="feito" type="checkbox"> Já coloquei na mala</label>
+<div class="acoes larga"><button type="submit">Salvar</button></div>
+</form>
+<p id="erro-mala" class="erro" role="alert"></p>
+<div id="lista-mala"></div>
+</section>
+
+<section aria-labelledby="titulo-exportar">
+<h2 id="titulo-exportar">Cópia e impressão</h2>
+<p>Eu exporto um CSV com seção, registro, campo e valor, para você guardar uma cópia fora do navegador. A impressão usa a janela do próprio navegador e também salva em PDF.</p>
+<div class="acoes"><button type="button" id="csv">Baixar CSV</button><button type="button" id="imprimir" class="secundario">Imprimir ou salvar em PDF</button></div>
+</section>
+<section aria-labelledby="titulo-dados">
+<h2 id="titulo-dados">Onde os dados ficam</h2>
+<p>Eu salvo tudo somente no localStorage deste navegador e deste aparelho, sem criptografia e sem conta. Eu não envio os seus registros para servidor. Quem abrir este navegador neste aparelho consegue ver o que você salvou, então não guarde senha nem documento aqui. Se você limpar os dados do navegador, trocar de aparelho ou usar outro navegador, os registros não acompanham você. Baixe o CSV para guardar uma cópia.</p>
+<button type="button" id="apagar-tudo" class="perigo">Apagar todos os dados deste aparelho</button>
+</section>
+</main>
+<footer>
+<p>Luduranoficiall. CNPJ MEI 65.222.435/0001-26.</p>
+<p>Eu atendo 100% home office, por texto. <a href="https://wa.me/5512996262600" target="_blank" rel="noopener noreferrer">Chamar no WhatsApp</a>.</p>
+</footer>
+<script src="assets/core.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>

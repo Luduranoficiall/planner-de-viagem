@@ -1,0 +1,22 @@
+"use strict";
+const assert=require("assert");const C=require("../assets/core.js");let n=0;
+function t(nome,fn){fn();n++;console.log("ok "+n+": "+nome);}
+t("escape de HTML",()=>assert.strictEqual(C.escapeHtml('<img src=x onerror="a">'),"&lt;img src=x onerror=&quot;a&quot;&gt;"));
+t("data real",()=>{assert.strictEqual(C.dataValida("2026-02-29"),false);assert.strictEqual(C.dataValida("2026-12-10"),true);});
+t("seção desconhecida falha",()=>assert.ok(C.validar("nada",{}).length));
+t("número negativo falha quando existe campo numérico",()=>{const c=C.SCHEMA.find(c=>c.campos.some(f=>f.tipo==="money"||f.tipo==="int"));if(!c)return;const f=c.campos.find(f=>f.tipo==="money"||f.tipo==="int");const a={};a[f.nome]=-1;assert.ok(C.validar(c.chave,a).some(e=>e.includes(f.rotulo)));});
+t("normaliza texto e vazio",()=>{const c=C.SCHEMA[0];const a={id:" 9 "};a[c.tituloCampo]="  Valor  ";const s=C.normalizar(c.chave,a);assert.strictEqual(s.id,"9");assert.strictEqual(s[c.tituloCampo],"Valor");});
+t("noites",()=>assert.strictEqual(C.noites({inicio:"2027-01-10",fim:"2027-01-17"}),7));
+t("bate e volta tem zero noite",()=>assert.strictEqual(C.noites({inicio:"2027-01-10",fim:"2027-01-10"}),0));
+t("fim antes do início falha",()=>assert.ok(C.validar("viagens",{destino:"Lisboa",inicio:"2027-01-17",fim:"2027-01-10"}).length));
+t("categoria inválida falha",()=>assert.ok(C.validar("gastos",{viagemId:"1",categoria:"Sorte",descricao:"X"}).length));
+t("gasto válido",()=>assert.deepStrictEqual(C.validar("gastos",{viagemId:"1",categoria:"Comida",descricao:"Mercado",estimado:300,real:250}),[]));
+const estado={viagens:[{id:"1",destino:"Lisboa",inicio:"2026-12-20",fim:"2026-12-27"},{id:"2",destino:"Porto",inicio:"2027-02-01",fim:"2027-02-04"}],roteiro:[{viagemId:"1",data:"2026-12-21",atividade:"Centro"}],gastos:[{viagemId:"1",estimado:1000,real:800,pago:true},{viagemId:"1",estimado:500,real:600,pago:false}],mala:[{item:"Casaco",feito:false},{item:"Documento",feito:true}]};
+t("estimado e real",()=>{const r=C.resumo(estado,"2026-12-10");assert.strictEqual(r.estimado,1500);assert.strictEqual(r.real,1400);assert.strictEqual(r.diferenca,100);});
+t("pago separado",()=>assert.strictEqual(C.resumo(estado,"2026-12-10").pago,800));
+t("noites somadas",()=>assert.strictEqual(C.resumo(estado,"2026-12-10").noites,10));
+t("próxima viagem",()=>assert.strictEqual(C.resumo(estado,"2026-12-10").diasProxima,10));
+t("mala pendente",()=>assert.strictEqual(C.resumo(estado,"2026-12-10").malaPendente,1));
+t("CSV seguro contra fórmula",()=>{const c=C.SCHEMA[0];const item={id:"1"};item[c.tituloCampo]="=2+2";const estado={};estado[c.chave]=[item];const csv=C.gerarCSV(estado);assert.ok(csv.startsWith("\ufeff"));assert.ok(csv.includes("'=2+2"));assert.ok(csv.includes("Seção"));});
+t("CSV dobra aspas",()=>{const c=C.SCHEMA[0];const item={id:"1"};item[c.tituloCampo]='a"b';const estado={};estado[c.chave]=[item];assert.ok(C.gerarCSV(estado).includes('a""b'));});
+console.log(n+"/"+n+" testes passaram.");
